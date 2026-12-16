@@ -10,7 +10,7 @@
 
   const box = document.createElement("div");
   box.className = "manual-box";
-  box.innerHTML = '<h3>🔎 公開投稿を選んで分析</h3><p>ユーザー名から2026年の公開投稿をXで検索し、分析したい投稿を選んで貼り付けます。投稿データはこの端末のブラウザ内だけで集計します。</p><a class="manual-link" id="manualXSearch" href="https://x.com/search" target="_blank" rel="noopener noreferrer">𝕏 Xでこのアカウントの2026年投稿を検索 ↗</a><p class="manual-help">Xの検索結果で投稿日時と本文を確認し、下の形式で1投稿ずつ入力してください。<br><code>2026-03-15 18:30 | 今日はゲームをした！</code><br><code>2026-03-16 21:05 | このイラストお気に入り！</code></p><label for="manualPosts" class="field-label">投稿データ（最大1,000件）</label><textarea id="manualPosts" spellcheck="false" placeholder="2026-03-15 18:30 | 今日はゲームをした！\n2026-03-16 21:05 | このイラストお気に入り！"></textarea><button type="button" class="manual-primary" id="manualAnalyzeBtn">貼り付けた投稿を分析する →</button><div class="manual-status" id="manualStatus" role="status" aria-live="polite">日付・時刻・本文を「YYYY-MM-DD HH:mm | 本文」の形式で1行ずつ入力してください。</div><p>※この方法では入力した投稿だけが分析対象です。検索結果の全件自動取得ではありません。いいね・リポスト数は集計せず、投稿時刻や言葉の傾向を分析します。サンプル表示も利用できます。</p>';
+  box.innerHTML = '<h3>🔎 公開投稿を選んで分析</h3><p>ユーザー名から2026年の公開投稿をXで検索し、分析したい投稿を選んで貼り付けます。投稿データはこの端末のブラウザ内だけで集計します。</p><a class="manual-link" id="manualXSearch" href="https://x.com/search" target="_blank" rel="noopener noreferrer">𝕏 Xでこのアカウントの2026年投稿を検索 ↗</a><p class="manual-help">Xの検索結果で投稿日時と本文を確認し、下の形式で1投稿ずつ入力してください。<br><code>2026-03-15 18:30 | 今日はゲームをした！</code><br><code>2026-03-16 21:05 | このイラストお気に入り！</code></p><label for="manualPosts" class="field-label">投稿データ（最大1,000件）</label><textarea id="manualPosts" spellcheck="false" placeholder="2026-03-15 18:30 | 今日はゲームをした！\n2026-03-16 21:05 | このイラストお気に入り！"></textarea><button type="button" class="manual-primary" id="manualAnalyzeBtn">貼り付けた投稿を分析する →</button><div class="manual-status" id="manualStatus" role="status" aria-live="polite">日付・時刻・本文を「YYYY-MM-DD HH:mm | 本文」の形式で1行ずつ入力してください。</div><p>※この方法では入力した投稿だけが分析対象です。検索結果の全件自動取得ではありません。いいね・リポスト数は集計せず、投稿時刻や言葉の傾向を分析します。AI APIは使わず、すべてブラウザ内で無料集計します。</p>';
 
   const note = Array.from(panel.querySelectorAll(".note")).find(el => el.textContent.includes("この段階ではユーザー名だけ"));
   if (note) note.replaceWith(box);
@@ -94,6 +94,10 @@
       window.MYX2026.showRecap(data, false);
       const badge = $("dataBadge");
       if (badge) badge.textContent = "SELECTED PUBLIC POSTS";
+      const bestText = $("bestPostText");
+      if (bestText) bestText.textContent = "貼り付けた投稿には反応数が含まれていないため、人気順は判定できません。投稿内容のハイライトを確認してね。";
+      const topFoot = $("topPostsFoot");
+      if (topFoot) topFoot.textContent = "手動入力には反応数が含まれないため、人気順ランキングは対象外です。";
       const hint = $("shareHint");
       if (hint) hint.textContent = "Xの公開検索から選んで入力した投稿 " + rows.length + "件を、この端末のブラウザ内で集計しました。反応数は入力されていないため、人気順ランキングは表示しません。";
       status.className = "manual-status good";
