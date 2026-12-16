@@ -49,7 +49,8 @@
     if (!body) return { error: "投稿本文が空です。" };
     if (body.length > 10000) return { error: "1件の本文が長すぎます。" };
     const local = new Date("2026-" + String(month).padStart(2,"0") + "-" + String(day).padStart(2,"0") + "T" + String(hour).padStart(2,"0") + ":" + String(minute).padStart(2,"0") + ":00+09:00");
-    if (!Number.isFinite(local.getTime()) || local.getUTCMonth() !== month - 1 || new Date(local.getTime() + 9 * 60 * 60 * 1000).getUTCDate() !== day) {
+    const localParts = new Date(local.getTime() + 9 * 60 * 60 * 1000);
+    if (!Number.isFinite(local.getTime()) || localParts.getUTCFullYear() !== 2026 || localParts.getUTCMonth() !== month - 1 || localParts.getUTCDate() !== day || localParts.getUTCHours() !== hour || localParts.getUTCMinutes() !== minute) {
       return { error: "実在しない日付です。" };
     }
     return { tweet: { id_str: "manual-" + index, created_at: local.toISOString(), full_text: body } };
