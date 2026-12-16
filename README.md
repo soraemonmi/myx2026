@@ -6,6 +6,7 @@ Xで過ごした2026年を振り返るファンメイドの試作品です。X C
 
 - index.html — MY X 2026 アプリ本体
 - privacy.html — プライバシー・利用上の注意
+- username-manual.js — ブラウザ内での公開投稿貼り付け・分析機能
 - assets/app.*.txt — 圧縮されたアプリ本体の分割データ
 - .nojekyll — GitHub Pages向け設定
 
