@@ -7,6 +7,7 @@
   const style = document.createElement("style");
   style.textContent = ".manual-box{margin:16px 0 14px;padding:17px;border:1px solid #68e9ec45;border-radius:18px;background:linear-gradient(145deg,#68e9ec10,#9b7cff12)}.manual-box h3{font-size:16px;margin:0 0 7px}.manual-box p{font-size:11px;line-height:1.75;color:#d5cce7}.manual-box textarea{display:block;width:100%;min-height:185px;box-sizing:border-box;resize:vertical;background:#100d1d;color:#fff;border:1px solid #ffffff35;border-radius:13px;padding:13px;font:12px/1.75 ui-monospace,monospace}.manual-box .manual-link{display:inline-flex;align-items:center;gap:7px;margin:5px 0 12px;padding:10px 13px;border-radius:12px;background:#68e9ec;color:#10212b;font-size:12px;font-weight:1000;text-decoration:none}.manual-box .manual-primary{width:100%;margin-top:12px;border:0;border-radius:13px;padding:14px 16px;font-weight:1000;background:#f8eb68;color:#291d35}.manual-box .manual-status{font-size:11px;line-height:1.7;color:#c4bbd5;overflow-wrap:anywhere;margin-top:10px}.manual-box .manual-status.good{color:#8ff0c3}.manual-box .manual-status.error{color:#ff9cae}.manual-box .manual-help{padding:11px 13px;border-radius:12px;background:#ffffff0b;color:#cfc5df}.manual-box code{color:#fff0a6}";
   document.head.append(style);
+  style.textContent += '.slide.s6[data-slide="16"]{min-height:760px;overflow-y:auto}';
 
   const box = document.createElement("div");
   box.className = "manual-box";
