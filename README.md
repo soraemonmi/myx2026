@@ -28,8 +28,8 @@ Xで過ごした2026年を振り返るファンメイドの試作品です。X C
 ## GitHub Pages
 
 1. リポジトリの Settings → Pages を開きます。
-2. Build and deployment → Source で Deploy from a branch を選びます。
-3. Branchを main、Folderを /(root) にして Save します。
+2. Build and deployment → Source で GitHub Actions を選びます。
+3. 保存したら Actions タブで Deploy MY X 2026 to GitHub Pages の実行結果を確認します。
 4. Pages画面に表示されるURLからサイトを確認します。
 
 GitHub Pagesは公開サイトです。XアーカイブZIP、DM、個人データ、APIキー、アクセストークンをこのリポジトリへアップロードしないでください。
