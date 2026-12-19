@@ -22,6 +22,8 @@
     ".myx-card-export button{border:0;border-radius:12px;padding:13px 12px;font-weight:900;font-size:12px;cursor:pointer;min-height:46px}",
     ".myx-card-export .myx-card-all{background:#f8eb68;color:#291d35}",
     ".myx-card-export .myx-card-current{background:#68e9ec;color:#10212b}",
+    ".myx-card-export .myx-card-xset{background:#b9a1ff;color:#241a3b}",
+    ".myx-card-export .myx-card-post{background:#ffffff1a;color:#fff;border:1px solid #ffffff40}",
     ".myx-card-export button:disabled{opacity:.55;cursor:wait}",
     ".myx-card-export .myx-card-status{min-height:16px;color:#a9f1d2;overflow-wrap:anywhere}",
     "@media(max-width:520px){.myx-card-export{padding:12px}.myx-card-export .myx-card-buttons{grid-template-columns:1fr}}",
@@ -35,9 +37,11 @@
   panel.className = "myx-card-export";
   panel.innerHTML =
     '<h3>🖼️ カード画像を保存</h3>' +
-    '<p>振り返り17枚と、共有用4種類の画像をPNGで保存できます。まとめて保存すると、21枚のPNGを1つのZIPにまとめます。</p>' +
+    '<p>振り返り17枚は、Xの1投稿に添付して全情報を見せられるサイズで保存できます。共有用4種類を含む全21枚の保存もできます。</p>' +
     '<div class="myx-card-buttons">' +
       '<button type="button" class="myx-card-current" id="myxSaveCurrentCard">このカードをPNG保存</button>' +
+      '<button type="button" class="myx-card-xset" id="myxSaveXSet">𝕏 X投稿用17枚セットを保存</button>' +
+      '<button type="button" class="myx-card-post" id="myxOpenXPost">投稿文を入れてXを開く</button>' +
       '<button type="button" class="myx-card-all" id="myxSaveAllCards">📦 全21枚をまとめて保存</button>' +
     '</div>' +
     '<p class="myx-card-status" id="myxCardExportStatus" role="status" aria-live="polite"></p>';
@@ -48,6 +52,8 @@
 
   const currentBtn = $("myxSaveCurrentCard");
   const allBtn = $("myxSaveAllCards");
+  const xSetBtn = $("myxSaveXSet");
+  const openXBtn = $("myxOpenXPost");
   const status = $("myxCardExportStatus");
   const typeLabel = Object.fromEntries(shareTypes.map(x => [x.key,x.name]));
 
@@ -226,6 +232,34 @@
       finally{busy=false;currentBtn.disabled=false;allBtn.disabled=false;}
     });
     slide.append(one);
+  });
+
+  xSetBtn.addEventListener("click",async() => {
+    if(busy)return;
+    if(!document.querySelector("#recap.active")){status.textContent="先にアーカイブを読み込んでまとめを作成してね。";return;}
+    busy=true;xSetBtn.disabled=true;currentBtn.disabled=true;allBtn.disabled=true;
+    const files=[];
+    try{
+      for(let i=0;i<slides.length;i++){
+        status.textContent="X投稿用カードを作成中… "+(i+1)+"/"+slides.length;
+        const blob=await captureSlide(slides[i]);
+        files.push({name:slideFilename(slides[i],i),blob});
+      }
+      status.textContent="17枚のカードをZIPにまとめています…";
+      const zip=await makeZip(files);
+      downloadBlob(zip,"MY-X-2026-X-post-17-cards.zip");
+      status.textContent="完了！17枚のPNGを保存しました。ZIPを解凍してXで画像を17枚選択してね。";
+    }catch(err){
+      status.textContent=err?.message||"X投稿用画像を保存できませんでした。";
+    }finally{
+      busy=false;xSetBtn.disabled=false;currentBtn.disabled=false;allBtn.disabled=false;
+    }
+  });
+
+  openXBtn.addEventListener("click",() => {
+    const caption="MY X 2026の年間まとめを作りました！✨\n全17枚で、2026年の投稿や活動を振り返ります。\n#MYX2026";
+    window.open("https://x.com/intent/post?text="+encodeURIComponent(caption),"_blank","noopener,noreferrer");
+    status.textContent="Xの投稿画面を開きました。17枚セットを解凍して画像を添付してね。";
   });
 
   allBtn.addEventListener("click",async() => {
