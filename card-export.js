@@ -257,6 +257,7 @@
   });
 
   openXBtn.addEventListener("click",() => {
+    if(!document.querySelector("#recap.active")){status.textContent="先にアーカイブを読み込んでまとめを作成してね。";return;}
     const caption="MY X 2026の年間まとめを作りました！✨\n全17枚で、2026年の投稿や活動を振り返ります。\n#MYX2026";
     window.open("https://x.com/intent/post?text="+encodeURIComponent(caption),"_blank","noopener,noreferrer");
     status.textContent="Xの投稿画面を開きました。17枚セットを解凍して画像を添付してね。";
