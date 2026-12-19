@@ -10,6 +10,7 @@
     {key:"style",name:"タイプ診断"}
   ];
   if (!recap || !slides.length || $("myxCardExportPanel")) return;
+  let busy = false;
 
   const style = document.createElement("style");
   style.id = "myxCardExportStyle";
@@ -61,7 +62,7 @@
     document.body.append(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
   function canvasBlob(canvas) {
     return new Promise((resolve,reject) => {
@@ -72,15 +73,26 @@
     if (window.html2canvas) return Promise.resolve(window.html2canvas);
     if (window.__myxHtml2CanvasPromise) return window.__myxHtml2CanvasPromise;
     window.__myxHtml2CanvasPromise = new Promise((resolve,reject) => {
-      const tag = document.createElement("script");
-      tag.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
-      tag.crossOrigin = "anonymous";
-      tag.referrerPolicy = "no-referrer";
-      tag.onload = () => window.html2canvas
-        ? resolve(window.html2canvas)
-        : reject(new Error("画像変換ライブラリを読み込めませんでした。"));
-      tag.onerror = () => reject(new Error("画像変換ライブラリを読み込めませんでした。通信状態を確認してね。"));
-      document.head.append(tag);
+      const urls = [
+        "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+        "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"
+      ];
+      const attempt = index => {
+        const tag = document.createElement("script");
+        tag.src = urls[index];
+        tag.crossOrigin = "anonymous";
+        tag.referrerPolicy = "no-referrer";
+        tag.onload = () => window.html2canvas
+          ? resolve(window.html2canvas)
+          : (index + 1 < urls.length ? attempt(index + 1) : reject(new Error("画像変換ライブラリを読み込めませんでした。")));
+        tag.onerror = () => {
+          tag.remove();
+          if(index + 1 < urls.length) attempt(index + 1);
+          else { window.__myxHtml2CanvasPromise = null; reject(new Error("画像変換ライブラリを読み込めませんでした。通信状態を確認してね。")); }
+        };
+        document.head.append(tag);
+      };
+      attempt(0);
     });
     return window.__myxHtml2CanvasPromise;
   }
@@ -181,17 +193,18 @@
   }
 
   currentBtn.addEventListener("click",async() => {
+    if(busy)return;
     if(!document.querySelector("#recap.active")){status.textContent="先にアーカイブを読み込んでまとめを作成してね。";return;}
     const slide=getCurrentSlide();
     const index=slides.indexOf(slide);
-    currentBtn.disabled=true;
+    busy=true;currentBtn.disabled=true;allBtn.disabled=true;
     status.textContent="表示中のカードを画像にしています…";
     try{
       const blob=await captureSlide(slide);
       downloadBlob(blob,slideFilename(slide,index));
       status.textContent="カード "+(index+1)+" 枚目のPNGを保存しました。";
     }catch(err){status.textContent=err?.message||"画像を保存できませんでした。";}
-    finally{currentBtn.disabled=false;}
+    finally{busy=false;currentBtn.disabled=false;allBtn.disabled=false;}
   });
 
   slides.forEach((slide,index) => {
@@ -202,19 +215,21 @@
     one.setAttribute("aria-label","カード "+(index+1)+" をPNG画像で保存");
     one.addEventListener("click",async(event) => {
       event.stopPropagation();
-      currentBtn.disabled=true;
+      if(busy)return;
+      busy=true;currentBtn.disabled=true;allBtn.disabled=true;
       status.textContent="カード "+(index+1)+" を画像にしています…";
       try{
         const blob=await captureSlide(slide);
         downloadBlob(blob,slideFilename(slide,index));
         status.textContent="カード "+(index+1)+" 枚目のPNGを保存しました。";
       }catch(err){status.textContent=err?.message||"画像を保存できませんでした。";}
-      finally{currentBtn.disabled=false;}
+      finally{busy=false;currentBtn.disabled=false;allBtn.disabled=false;}
     });
     slide.append(one);
   });
 
   allBtn.addEventListener("click",async() => {
+    if(busy)return;
     if(!document.querySelector("#recap.active")){status.textContent="先にアーカイブを読み込んでまとめを作成してね。";return;}
     if(!window.MYX2026 || typeof window.MYX2026.drawShareCard!=="function"){
       status.textContent="共有画像の準備ができていません。ページを再読み込みしてね。";
@@ -222,7 +237,7 @@
     }
     const showNames = !!$("shareNames")?.checked || !!$("shareOwnName")?.checked;
     if(showNames && !window.confirm("共有画像に自分または交流相手のユーザー名が表示される設定です。そのまま保存しますか？")) return;
-    allBtn.disabled=true;currentBtn.disabled=true;
+    busy=true;allBtn.disabled=true;currentBtn.disabled=true;
     const files=[];
     try{
       const total=slides.length+shareTypes.length;
@@ -245,7 +260,7 @@
     }catch(err){
       status.textContent=err?.message||"一括保存に失敗しました。1枚ずつ保存してみてね。";
     }finally{
-      allBtn.disabled=false;currentBtn.disabled=false;
+      busy=false;allBtn.disabled=false;currentBtn.disabled=false;
     }
   });
 
