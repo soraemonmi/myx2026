@@ -220,6 +220,8 @@
       status.textContent="共有画像の準備ができていません。ページを再読み込みしてね。";
       return;
     }
+    const showNames = !!$("shareNames")?.checked || !!$("shareOwnName")?.checked;
+    if(showNames && !window.confirm("共有画像に自分または交流相手のユーザー名が表示される設定です。そのまま保存しますか？")) return;
     allBtn.disabled=true;currentBtn.disabled=true;
     const files=[];
     try{
@@ -238,8 +240,7 @@
       }
       status.textContent="21枚の画像をZIPにまとめています…";
       const zip=await makeZip(files);
-      const who=safeName(document.getElementById("handleLabel")?.textContent||"my-account");
-      downloadBlob(zip,"MY-X-2026-all-cards-"+who+".zip");
+      downloadBlob(zip,"MY-X-2026-all-cards.zip");
       status.textContent="完了！振り返り "+slides.length+"枚＋共有画像 "+shareTypes.length+"種類を保存しました。";
     }catch(err){
       status.textContent=err?.message||"一括保存に失敗しました。1枚ずつ保存してみてね。";
