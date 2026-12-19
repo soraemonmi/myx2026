@@ -37,7 +37,7 @@
   panel.className = "myx-card-export";
   panel.innerHTML =
     '<h3>🖼️ カード画像を保存</h3>' +
-    '<p>振り返り17枚は、Xの1投稿に添付して全情報を見せられるサイズで保存できます。共有用4種類を含む全21枚の保存もできます。</p>' +
+    '<p>振り返り17枚はX投稿用セットとして保存できます。Xは1投稿に写真・動画を最大20件添付できるため、17枚を1つの投稿にまとめられます。共有用4種類を含む全21枚の保存もできます。</p>' +
     '<div class="myx-card-buttons">' +
       '<button type="button" class="myx-card-current" id="myxSaveCurrentCard">このカードをPNG保存</button>' +
       '<button type="button" class="myx-card-xset" id="myxSaveXSet">𝕏 X投稿用17枚セットを保存</button>' +
